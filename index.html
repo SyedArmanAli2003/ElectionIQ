@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ElectIQ — Election Process Assistant</title>
-    <meta name="description" content="Your step-by-step guide to the democratic process. Understand elections, check timelines, and test your knowledge.">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com https://*.google.com 'unsafe-inline';">
+    <meta name="description" content="Your interactive guide to the democratic process. Understand elections, check timelines, and test your knowledge.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' wss://*.firebaseio.com https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com https://*.google.com https://www.googletagmanager.com 'unsafe-inline' 'unsafe-eval';">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    
-    <link rel="stylesheet" href="styles.css">
-    
     <script src="https://www.gstatic.com/charts/loader.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+    <script src="firebaseConfig.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body class="dark-mode">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -38,14 +38,42 @@
             <span class="logo-tagline">Election Guide</span>
         </div>
         <div class="nav-center">
-            <button class="nav-tab active" data-target="home-view" aria-label="Home"><span class="material-icons">home</span> Home</button>
-            <button class="nav-tab" data-target="process-view" aria-label="Process"><span class="material-icons">assignment</span> Process</button>
-            <button class="nav-tab" data-target="timeline-view" aria-label="Timeline"><span class="material-icons">calendar_today</span> Timeline</button>
-            <button class="nav-tab" data-target="quiz-view" aria-label="Quiz"><span class="material-icons">psychology</span> Quiz</button>
+            <button class="nav-tab active" data-target="home-view" aria-label="Home">
+                <span class="material-icons">home</span> <span data-i18n="nav_home">Home</span>
+            </button>
+            <button class="nav-tab" data-target="process-view" aria-label="Process">
+                <span class="material-icons">assignment</span> <span data-i18n="nav_process">Process</span>
+            </button>
+            <button class="nav-tab" data-target="timeline-view" aria-label="Timeline">
+                <span class="material-icons">calendar_today</span> <span data-i18n="nav_timeline">Timeline</span>
+            </button>
+            <button class="nav-tab" data-target="quiz-view" aria-label="Quiz">
+                <span class="material-icons">psychology</span> <span data-i18n="nav_quiz">Quiz</span>
+            </button>
+            <button class="nav-tab" data-target="ready-view" aria-label="Am I Ready?">
+                <span class="material-icons">check_circle</span> <span data-i18n="nav_ready">Am I Ready?</span>
+            </button>
         </div>
         <div class="nav-right">
+            <div class="text-size-controls">
+                <button class="text-btn" id="text-decrease" aria-label="Decrease text size">A-</button>
+                <button class="text-btn active" id="text-normal" aria-label="Normal text size">A</button>
+                <button class="text-btn" id="text-increase" aria-label="Increase text size">A+</button>
+            </div>
+            
+            <div class="lang-selector">
+                <span class="material-icons">language</span>
+                <select id="language-select" aria-label="Select Language">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="es">Español (Spanish)</option>
+                    <option value="fr">Français (French)</option>
+                    <option value="ar">العربية (Arabic)</option>
+                </select>
+            </div>
+
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle light/dark mode"><span class="material-icons">light_mode</span></button>
-            <span class="live-badge"><span class="pulse"></span> LIVE</span>
+            <span class="live-badge" role="status"><span class="pulse"></span> LIVE</span>
         </div>
     </nav>
 
@@ -55,74 +83,89 @@
         <!-- Home View -->
         <section id="home-view" class="view active">
             <div class="hero">
-                <h1 class="hero-title">Understand Elections. Make Informed Choices.</h1>
-                <p class="hero-subtext">Your step-by-step guide to the democratic process</p>
+                <h1 class="hero-title" data-i18n="hero_title">Understand Elections. Make Informed Choices.</h1>
+                <p class="hero-subtext" data-i18n="hero_sub">Your interactive guide to the democratic process — from registration to certification</p>
             </div>
             
             <div class="countdown-container">
-                <h2>Next Election Countdown</h2>
-                <div class="countdown-timer" id="countdown">
-                    <div class="time-box"><span id="cd-days">000</span><label>Days</label></div>
-                    <div class="time-box"><span id="cd-hours">00</span><label>Hours</label></div>
-                    <div class="time-box"><span id="cd-minutes">00</span><label>Minutes</label></div>
-                    <div class="time-box"><span id="cd-seconds">00</span><label>Seconds</label></div>
+                <h2 data-i18n="next_election">Next Election Countdown</h2>
+                <div class="countdown-timer" id="countdown" aria-live="polite">
+                    <div class="time-box"><span id="cd-days">000</span><label data-i18n="days">Days</label></div>
+                    <div class="time-box"><span id="cd-hours">00</span><label data-i18n="hours">Hours</label></div>
+                    <div class="time-box"><span id="cd-minutes">00</span><label data-i18n="minutes">Minutes</label></div>
+                    <div class="time-box"><span id="cd-seconds">00</span><label data-i18n="seconds">Seconds</label></div>
                 </div>
             </div>
 
-            <div class="ticker-container">
-                <strong>Did You Know?</strong> <span id="fact-ticker"></span>
+            <div class="ticker-container" role="status" aria-live="polite">
+                <strong data-i18n="dyk">Did You Know?</strong> <span id="fact-ticker"></span>
             </div>
 
             <div class="feature-cards">
                 <div class="feature-card" data-target="process-view" tabindex="0" aria-label="Navigate to Process view">
                     <span class="material-icons">assignment</span>
-                    <h3>How Elections Work</h3>
-                    <p>Learn the 6 steps of the election process.</p>
+                    <h3 data-i18n="card_process">How Elections Work</h3>
                 </div>
                 <div class="feature-card" data-target="timeline-view" tabindex="0" aria-label="Navigate to Timeline view">
                     <span class="material-icons">calendar_today</span>
-                    <h3>Election Timeline</h3>
-                    <p>See all the important dates leading up to election day.</p>
+                    <h3 data-i18n="card_timeline">Election Timeline</h3>
                 </div>
                 <div class="feature-card" data-target="quiz-view" tabindex="0" aria-label="Navigate to Quiz view">
                     <span class="material-icons">psychology</span>
-                    <h3>Test Your Knowledge</h3>
-                    <p>Take our quick quiz to see how much you know.</p>
+                    <h3 data-i18n="card_quiz">Test Your Knowledge</h3>
+                </div>
+                <div class="feature-card" data-target="ready-view" tabindex="0" aria-label="Navigate to Readiness view">
+                    <span class="material-icons">check_circle</span>
+                    <h3 data-i18n="card_ready">Am I Ready to Vote?</h3>
                 </div>
             </div>
 
-            <div class="chart-container">
-                <h2>Voter Demographics</h2>
-                <div id="donutchart" style="width: 100%; height: 300px;"></div>
+            <div class="dashboard-grid">
+                <div class="chart-container">
+                    <h2 data-i18n="voter_demographics">Global Voter Demographics</h2>
+                    <div id="donutchart" style="width: 100%; height: 300px;"></div>
+                </div>
+                
+                <div class="trending-container">
+                    <h2 data-i18n="trending_topics">🔥 Trending Topics</h2>
+                    <p class="trending-sub">Top questions asked to ElectIQ Chatbot</p>
+                    <ul id="trending-list" aria-live="polite">
+                        <li>Loading topics...</li>
+                    </ul>
+                </div>
             </div>
         </section>
 
         <!-- Process Guide View -->
         <section id="process-view" class="view">
-            <h2>The Election Process</h2>
-            <div class="process-progress-container">
+            <h2 data-i18n="process_title">The Election Process</h2>
+            <div class="process-progress-container" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="6" id="process-aria-progress">
                 <div class="process-progress-bar" id="process-progress"></div>
             </div>
+            <p class="step-indicator" id="step-indicator">Step 1 of 6</p>
+            
             <div class="accordion" id="process-accordion">
                 <!-- Accordion items will be generated by JS -->
             </div>
             <div class="process-nav">
-                <button id="prev-step" class="btn secondary" disabled aria-label="Previous step">Previous</button>
-                <button id="next-step" class="btn primary" aria-label="Next step">Next</button>
+                <button id="prev-step" class="btn secondary" disabled aria-label="Previous step" data-i18n="prev">Previous</button>
+                <button id="next-step" class="btn primary" aria-label="Next step" data-i18n="next">Next</button>
             </div>
         </section>
 
         <!-- Timeline View -->
         <section id="timeline-view" class="view">
-            <h2>Election Timeline</h2>
+            <h2 data-i18n="timeline_title">Election Timeline</h2>
             <div class="timeline-controls">
-                <button id="where-are-we-btn" class="btn primary" aria-label="Find current phase">Where are we now?</button>
+                <button id="where-are-we-btn" class="btn primary" aria-label="Find current phase" data-i18n="where_now">📍 Where are we now?</button>
             </div>
+            
             <div class="timeline-container-scroll">
                 <div class="timeline-line" id="timeline-line"></div>
-                <!-- Timeline events generated by JS -->
+                <div class="timeline-points-container" id="timeline-points"></div>
             </div>
-            <div id="timeline-popup" class="timeline-popup hidden">
+            
+            <div id="timeline-popup" class="timeline-popup hidden" aria-live="polite">
                 <div class="popup-content">
                     <button class="close-popup" id="close-popup" aria-label="Close popup">&times;</button>
                     <h3 id="popup-title">Title</h3>
@@ -130,27 +173,98 @@
                     <p id="popup-desc">Description</p>
                 </div>
             </div>
+
+            <div class="chart-container mt-4">
+                <h3>Detailed Timeline (Gantt)</h3>
+                <div id="timelinechart" style="width: 100%; height: 350px;"></div>
+            </div>
         </section>
 
         <!-- Quiz View -->
         <section id="quiz-view" class="view">
             <div class="quiz-container" id="quiz-container">
-                <div class="quiz-progress" id="quiz-progress">Question 1 of 5</div>
-                <h2 id="quiz-question" class="quiz-question">Question text</h2>
+                <div class="quiz-header">
+                    <div class="quiz-progress" id="quiz-progress" role="status">Question 1 of 5</div>
+                    <div class="quiz-timer">
+                        <span class="material-icons">timer</span> <span id="quiz-time">30</span>s
+                        <div class="timer-bar-bg"><div class="timer-bar-fill" id="timer-bar"></div></div>
+                    </div>
+                </div>
+                <h2 id="quiz-question" class="quiz-question" aria-live="polite">Question text</h2>
                 <div class="quiz-options" id="quiz-options">
                     <!-- Options generated by JS -->
                 </div>
                 <div class="quiz-feedback" id="quiz-feedback" aria-live="polite"></div>
-                <button id="next-question-btn" class="btn primary hidden" aria-label="Next question">Next Question</button>
+                <button id="next-question-btn" class="btn primary hidden" aria-label="Next question" data-i18n="next">Next</button>
             </div>
             
             <div class="quiz-results hidden" id="quiz-results">
-                <h2>Quiz Complete!</h2>
+                <h2 data-i18n="quiz_complete">Quiz Complete!</h2>
                 <div class="score-display" id="score-display">0/5</div>
-                <p class="score-message" id="score-message">Message</p>
-                <div class="quiz-actions">
-                    <button id="share-score-btn" class="btn primary" aria-label="Share score">Share Score</button>
-                    <button id="retake-quiz-btn" class="btn secondary" aria-label="Retake quiz">Retake Quiz</button>
+                <p class="score-message" id="score-message" aria-live="polite">Message</p>
+                
+                <div class="chart-container mt-4">
+                    <h3>Quiz Performance</h3>
+                    <div id="barchart" style="width: 100%; height: 250px;"></div>
+                </div>
+
+                <div class="quiz-review" id="quiz-review"></div>
+
+                <div class="quiz-actions mt-4">
+                    <button id="share-score-btn" class="btn primary" aria-label="Share score" data-i18n="share_score">📋 Share Score</button>
+                    <button id="retake-quiz-btn" class="btn secondary" aria-label="Retake quiz" data-i18n="retake_quiz">🔄 Retake Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Readiness Checklist View -->
+        <section id="ready-view" class="view">
+            <h2 data-i18n="ready_title">Am I Ready to Vote?</h2>
+            <div class="chart-container">
+                <div class="checklist-header">
+                    <div class="checklist-progress-text" id="checklist-progress-text" role="status">0/8 Complete</div>
+                    <div class="process-progress-container">
+                        <div class="process-progress-bar" id="checklist-progress-bar" style="background-color: var(--green);"></div>
+                    </div>
+                </div>
+                
+                <div class="checklist-items" id="checklist-items">
+                    <!-- Generated by JS -->
+                </div>
+
+                <div class="checklist-status" id="checklist-status" aria-live="polite">
+                    You need 8 more steps — complete the checklist to get ready!
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button id="find-polling-btn" class="btn primary" aria-label="Find polling station using location" data-i18n="find_polling">📍 Find My Polling Station</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin View -->
+        <section id="admin-view" class="view">
+            <h2>Admin Dashboard</h2>
+            <div id="admin-login" class="chart-container text-center">
+                <h3>Enter Admin PIN</h3>
+                <input type="password" id="admin-pin" maxlength="4" placeholder="Enter 4-digit PIN" style="padding: 10px; font-size: 1.2rem; text-align: center; width: 200px; margin: 15px 0;">
+                <br>
+                <button id="admin-login-btn" class="btn primary">Login</button>
+                <div id="admin-error" style="color: #ef4444; margin-top: 10px;"></div>
+            </div>
+            
+            <div id="admin-dashboard" class="hidden">
+                <button id="admin-logout-btn" class="btn secondary" style="float: right;">Logout</button>
+                <h3>Firebase Data Overview</h3>
+                <div class="dashboard-grid mt-4">
+                    <div class="chart-container">
+                        <h4>Recent Chat Queries</h4>
+                        <ul id="admin-queries" style="text-align: left; max-height: 300px; overflow-y: auto;"></ul>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Recent Quiz Scores</h4>
+                        <ul id="admin-scores" style="text-align: left; max-height: 300px; overflow-y: auto;"></ul>
+                    </div>
                 </div>
             </div>
         </section>
@@ -168,14 +282,14 @@
             </div>
             <div class="chatbot-messages" id="chatbot-messages" aria-live="polite">
                 <div class="message bot-message">
-                    Hi! I'm ElectIQ. Ask me anything about the election process, voting, registration, or timelines!
+                    Hi! I'm ElectIQ. Ask me anything about elections, voting, registration, or timelines! I speak multiple languages too 🌐
                 </div>
             </div>
             <div class="chatbot-typing hidden" id="chatbot-typing">
                 <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
             </div>
             <div class="chatbot-input-container">
-                <div class="chatbot-suggestions">💬 Most asked: Registration, Voting Day, Timeline</div>
+                <div class="chatbot-suggestions" id="chat-suggestions">💬 Most asked: Registration, Voting Day, Timeline</div>
                 <div class="input-row">
                     <input type="text" id="chatbot-input" placeholder="Ask a question..." aria-label="Chatbot input" maxlength="200">
                     <button id="chatbot-send" aria-label="Send message"><span class="material-icons">send</span></button>
@@ -186,11 +300,12 @@
 
     <!-- Footer -->
     <footer>
-        <p>ElectIQ v1.0 · Built for Google Prompt Wars Hackathon · Making democracy accessible through technology · 🔥 Powered by Firebase</p>
+        <p>ElectIQ v1.0 · Built for Google Prompt Wars Hackathon · Making democracy accessible</p>
+        <p>🔥 Powered by Firebase | 🗺️ Google Maps | 📊 Google Charts | 🔤 Google Fonts</p>
+        <p style="margin-top: 10px; font-size: 0.8rem;"><a href="#" id="admin-link" style="color: inherit; text-decoration: none; opacity: 0.5;">Admin</a></p>
     </footer>
 
     <!-- Scripts -->
-    <script src="firebaseConfig.js"></script>
     <script src="constants.js"></script>
     <script src="script.js"></script>
     <script src="test.js"></script>

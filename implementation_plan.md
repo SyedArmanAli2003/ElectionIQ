@@ -1,83 +1,63 @@
-# Build ElectIQ — Election Process Assistant
+# Implementation Plan: ElectIQ v2
 
-This plan outlines the approach to building a single-page web application called "ElectIQ" to help users understand the election process. The app will be built using HTML, CSS, and JavaScript without frameworks, and will incorporate specific UI components, animations, a chatbot, and unit tests.
+This plan outlines the significant upgrades required to build ElectIQ v2 based on the expanded requirements, including new features, Google Services integrations, accessibility enhancements, and a new Admin Panel.
 
 ## User Review Required
-Please review the plan to ensure all sections, color schemes, and functional requirements are accurately captured.
+Please review the proposed architectural changes and feature additions below. Let me know if you approve this approach or if any adjustments are needed.
 
 ## Open Questions
-- Do you have specific credentials for `firebaseConfig.js` that you would like me to use, or should I leave placeholders for you to fill in?
+- Do you have a preferred API key for Google Maps, or should I just construct a standard Google Maps search URL (e.g., `https://www.google.com/maps/search/?api=1&query=polling+station+near+lat,lng`) which doesn't require an API key?
 
 ## Proposed Changes
 
-### Configuration
-#### [NEW] constants.js
-Centralized data containing:
-- `ELECTION_DATE` set to November 4, 2026.
-- `QUIZ_QUESTIONS` array of 5 multiple-choice questions.
-- `TIMELINE_EVENTS` array of 10 milestones.
-- `CHATBOT_RESPONSES` object with keyword mappings.
-- `DID_YOU_KNOW` array of 4 facts.
+### 1. Configuration (`constants.js`)
+- **[MODIFY]** Update `DID_YOU_KNOW` and `CHATBOT_RESPONSES`.
+- **[NEW]** Add `TRANSLATIONS` object covering English, Hindi, Spanish, French, and Arabic.
+- **[NEW]** Add `CHECKLIST_ITEMS` for the Readiness Checklist.
 
-#### [NEW] firebaseConfig.js
-Will contain the Firebase configuration.
+### 2. Markup (`index.html`)
+- **[MODIFY]** Update `<head>` to match the exact required order of scripts and links.
+- **[MODIFY]** Enhance the Navbar with a language selector, text size toggles (A-/A/A+), and the new "✅ Am I Ready?" tab.
+- **[MODIFY]** Update the Home View to include 4 feature cards and the new "🔥 Trending Topics" section.
+- **[MODIFY]** Update the Process Guide View to include "🔊 Read Aloud" / "⏹ Stop" buttons for each step.
+- **[MODIFY]** Update the Timeline View to include a container for the Google Charts Gantt timeline.
+- **[MODIFY]** Update the Quiz View to include a 30-second timer and a container for the Google Charts Bar chart in the results.
+- **[NEW]** Create the "Am I Ready to Vote?" Checklist View.
+- **[NEW]** Create the hidden Admin Panel View for viewing Firebase data.
+- **[MODIFY]** Update the footer with the new text and a hidden link to the Admin Panel.
 
-### UI & Styling
-#### [NEW] index.html
-Semantic HTML structure including:
-- Security headers and accessibility tags (`aria-live`, `aria-label`).
-- Splash screen.
-- Navigation bar with dark/light mode toggle.
-- Home View (countdown, cards, facts ticker, demographic chart).
-- Process Guide View (6 expandable steps).
-- Timeline View (horizontal scrollable with interactive milestones).
-- Quiz View (interactive quiz with score feedback).
-- Chatbot floating widget.
+### 3. Styling (`styles.css`)
+- **[MODIFY]** Add styles for the new Navbar controls, Checklist View, Admin Panel, and the newly integrated Google Charts.
+- **[MODIFY]** Ensure text resizing scales smoothly.
+- **[MODIFY]** Refine accessibility focusing on `aria-live` regions and high contrast.
 
-#### [NEW] styles.css
-Styling using the specific color palette (Deep navy, gold, white, green).
-- Implementation of dark/light mode functionality.
-- CSS transitions for animations (Splash screen, hover effects, chatbot typing).
-- Responsive layout prioritizing a premium and accessible design.
+### 4. Application Logic (`script.js`)
+- **[MODIFY]** Rewrite the countdown timer to use `requestAnimationFrame`.
+- **[NEW]** Implement the Translation system to update all visible text based on the selected language.
+- **[NEW]** Implement Text Size toggles scaling the `<html>` font-size.
+- **[MODIFY]** Expand Google Charts integration to render the Timeline (Gantt) and Quiz Results (Bar) charts alongside the existing Donut chart.
+- **[MODIFY]** Enhance Firebase integration:
+  - Write quiz scores to `/electiq/scores/`.
+  - Read from `/electiq/queries/` to populate "🔥 Trending Topics" every 30 seconds.
+- **[NEW]** Implement Firebase Analytics `logEvent` on view changes.
+- **[NEW]** Implement Web Speech API (`speechSynthesis`) for the "Read Aloud" feature in the Process Guide.
+- **[NEW]** Implement the Readiness Checklist using `localStorage` for state persistence.
+- **[NEW]** Implement Geolocation API to find coordinates and open Google Maps for the "Find My Polling Station" feature.
+- **[MODIFY]** Add a 30-second countdown timer to the Quiz logic with auto-advance.
+- **[NEW]** Implement Admin Panel logic with PIN (`2024`), `sessionStorage`, and a 30-minute expiration timer.
 
-### Application Logic
-#### [NEW] script.js
-Core functionality with:
-- Cached DOM elements and JSDoc comments.
-- Splash screen timing.
-- SPA navigation (hiding/showing sections).
-- Live countdown calculation.
-- Rotating facts ticker.
-- Google Charts integration for the Donut chart.
-- Process guide accordion logic.
-- Timeline interactivity.
-- Quiz state management and scoring.
-- Chatbot logic, keyword matching, typing animation, rate limiting, and Firebase logging.
+### 5. Testing (`test.js`)
+- **[MODIFY]** Update the 10 unit tests to validate the new features, including the checklist `localStorage` save state.
 
-### Testing
-#### [NEW] test.js
-Console-based testing implementing the 10 required unit tests:
-1. Countdown returns positive days.
-2. Quiz score calculation.
-3. Correct answer CSS class application.
-4. Wrong answer behavior.
-5. Chatbot "register" keyword.
-6. Chatbot "vote" keyword.
-7. Input sanitizer logic.
-8. Rate limiter logic.
-9. Dark mode toggle logic.
-10. Timeline highlighting logic.
+### 6. Documentation (`README.md`)
+- **[NEW]** Write comprehensive project documentation explaining the features, architecture, and how to use the app.
 
 ## Verification Plan
-
-### Automated Tests
-- The tests defined in `test.js` will run and output their results in the browser's developer console upon loading the page.
-
-### Manual Verification
-- Verify the splash screen fades out appropriately.
-- Navigate through all tabs (Home, Process, Timeline, Quiz).
-- Confirm the countdown timer is ticking.
-- Interact with the chatbot, including specific keywords.
-- Take the quiz and observe feedback.
-- Toggle between light and dark modes.
-- Assess responsive layout and styling fidelity.
+1. **Automated Tests:** Verify all 10 console tests pass on page load.
+2. **Manual Testing:** 
+   - Verify translations and text resizing work across all views.
+   - Verify Google Charts render correctly in Home, Timeline, and Quiz views.
+   - Verify "Read Aloud" speaks the text.
+   - Verify Geolocation prompts for permission and opens a valid Maps URL.
+   - Verify Quiz timer auto-advances.
+   - Verify Admin Panel correctly authenticates and fetches Firebase data.
