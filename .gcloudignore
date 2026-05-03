@@ -1,0 +1,7 @@
+.git
+.gitignore
+implementation_plan.md
+task.md
+walkthrough.md
+README.md
+node_modules
